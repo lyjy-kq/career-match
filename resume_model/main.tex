@@ -1,0 +1,147 @@
+% !TEX program = xelatex
+
+\documentclass[11pt]{article}
+\usepackage{xltxtra,xunicode}
+\usepackage{xeCJK}
+\usepackage{fontspec}
+\usepackage{graphicx}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\geometry{a4paper, left=2cm, right=2cm, top=2.2cm, bottom=2.2cm}
+\definecolor{WHU_Blue}{RGB}{0, 37, 84}
+\setCJKmainfont[BoldFont={SimHei},ItalicFont={KaiTi}]{SimSun}
+\setmainfont{Times New Roman}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0.4pt}
+\fancyfoot[C]{\thepage}
+\fancyfoot[L]{个人简历}
+\fancyfoot[R]{制作日期：\today}
+\titleformat{\section}{\Large\bfseries\color{WHU_Blue}}{}{0em}{}[\titlerule]
+\titlespacing{\section}{0pt}{*2}{*1.5}
+\setlength{\parindent}{0pt}
+\linespread{1.15}
+
+% 填写个人信息
+% 学院
+\newcommand{\school}{拓新研究院 | School of Tuoxin} 
+
+% 联系方式
+\newcommand{\contact}{
+    % 根据个人喜好选择字号
+    % \small              % 小
+    % \footnotesize       % 更小
+    \scriptsize         % 再小一号
+    \textcolor{white}{
+        % 邮箱
+        \faEnvelope \quad \href{mailto:youremail@whu.edu.com}{youremail@whu.edu.com}
+        \hspace{4em}
+        % 手机号
+        \faPhone \quad  130-6666-0000
+        % 别的联系方式，如微信、GitHub等
+        % \hspace{4em}
+        % \faGithub \quad \href{https://github.com/xxxx}{https://github.com/xxxx}
+    }
+}
+
+%%%%%%%%%%%%%%%%%%%%
+% 简历正文
+%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+% 如果有多页简历，请把页眉页脚和背景复制粘贴到第二页的内容之前
+    % 页眉：校标组合+学院名
+    \begin{tikzpicture}[remember picture, overlay]
+        \node[anchor=north, inner sep=0pt](header) at (current page.north){
+            \includegraphics[width=\paperwidth]{images/header.png}
+        };
+        \node[anchor=west](school_logo) at (header.west){
+            \hspace{0.5cm}
+            \includegraphics[width=0.15\textwidth]{images/whu_logo_1.png}
+        };
+        \node[anchor=east](school_name) at(header.east){
+            \textcolor{white}{\textbf{\school}}
+            \hspace{0.5cm}
+        };
+    \end{tikzpicture}
+    \vspace{-3.5em}
+
+    % 页脚，联系方式
+    \begin{tikzpicture}[remember picture, overlay]
+        \node[anchor=south, inner sep=0pt](footer) at (current page.south){
+            \includegraphics[width=\paperwidth]{images/footer.png}
+        };
+        % 联系方式
+        \node[anchor=center] at(footer.center){\contact};
+    \end{tikzpicture}
+
+    % 背景
+    \begin{tikzpicture}[remember picture, overlay]
+        \node[opacity=0.05] at(current page.center){
+            \includegraphics[width=0.7\paperwidth, keepaspectratio]{images/whu_logo_big.png}
+        };
+    \end{tikzpicture}
+
+    % 顶部：头像+基本信息
+    \begin{minipage}[t]{0.25\textwidth}
+      \centering
+      \includegraphics[width=3cm,height=4cm,keepaspectratio]{images/avatar.png}
+    \end{minipage}%
+    \hfill
+    \begin{minipage}[t]{0.72\textwidth}
+      \vspace{0pt}
+      {\fontsize{22}{24}\bfseries\color{WHU_Blue}张三}\\[4pt]
+      {\large 男 | 22岁 | 本科}\\[2pt]
+      \textbf{专业:} 计算机科学与技术 \quad \textbf{学校:} 武汉大学\\[2pt]
+      \textbf{邮箱:} \href{mailto:zhangsan@email.com}{zhangsan@email.com} \quad \textbf{电话:} 12345678900
+    \end{minipage}
+
+    \vspace{8pt}
+    \hrule
+    \vspace{10pt}
+
+    \section{求职意向}
+    \textbf{职位:} 后端开发工程师 \\
+    \textbf{期望薪资:} 15K-20K \quad \textbf{工作地点:} 武汉 \quad \textbf{到岗时间:} 随时
+
+    \section{教育背景}
+    \textbf{学校:} 武汉大学 \quad \textbf{学历:} 本科 \quad \textbf{专业:} 计算机科学与技术 \quad \textbf{毕业年份:} 2024
+
+    \section{工作经历}
+    2023.7--2023.9 \textbf{字节跳动} 后端实习生\\
+    - 参与微服务架构开发，优化接口性能提升30%\\
+    - 负责日志系统的维护与升级
+
+    \section{项目经验}
+    2022.9--2023.1 \textbf{校园招聘系统} 项目负责人\\
+    - 设计并实现基于Spring Boot的后端服务\\
+    - 实现简历投递、职位推荐等核心功能
+
+    \section{专业技能}
+    - Java、Python、SQL、Linux\\
+    - 熟悉Spring Boot、MySQL、Redis
+
+    \section{证书与荣誉}
+    - 英语六级\\
+    - ACM校赛二等奖
+
+    \section{语言能力}
+    - 普通话（母语）\\
+    - 英语（CET-6）
+
+    \section{其他信息}
+    \textbf{社交链接：}\\https://github.com/zhangsan\\\vspace{2mm}
+    \textbf{兴趣爱好：}\\羽毛球、编程、旅行
+
+    \section{自我评价}
+    热爱技术，学习能力强，具备良好的团队协作与沟通能力。
+
+    \vspace{0.5cm}
+    \begin{center}
+    \small
+    {\color{WHU_Blue}武汉大学 - 职业匹配系统生成}
+    \end{center}
+
+\end{document}

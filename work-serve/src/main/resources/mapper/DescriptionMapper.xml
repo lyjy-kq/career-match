@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="org.paddleproject.paddle.mapper.DescriptionMapper">
+
+    <select id="getSentence" resultType="org.paddleproject.paddle.entity.Sentence">
+        SELECT * FROM sentence_statistic ORDER BY classification
+    </select>
+
+    <select id="getCompanySentence" resultType="org.paddleproject.paddle.entity.Sentence">
+        SELECT classification,sentence FROM top_compony WHERE type = #{type} ORDER BY classification
+    </select>
+
+    <select id="getCompanyMajor" resultType="org.paddleproject.paddle.entity.CompanyMajor">
+        SELECT field_name AS fieldName, COUNT(*) AS dataCount
+        FROM company_${chaxunName}
+        GROUP BY field_name;
+    </select>
+
+</mapper>

@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="org.paddleproject.paddle.mapper.TaggedInformationMapper">
+
+    <select id="getCountResult" resultType="java.util.Map">
+        SELECT
+            <if test="qualification == 0">
+            qualification as x,
+            </if>
+            <if test="salary == 0">
+                salary as x,
+            </if>
+            <if test="location == 0">
+                location as x,
+            </if>
+            <if test="workExperience == 0">
+                work_experience as x,
+            </if>
+            <if test="businessNature == 0">
+                business_nature as x,
+            </if>
+            <if test="field == 0 ">
+                field as x,
+            </if>
+            <if test="sixNum ==0">
+                SUM((CAST(sixNum AS UNSIGNED) &amp; 32) > 0) AS 工作方法,
+                SUM((CAST(sixNum AS UNSIGNED) &amp; 16) > 0) AS 从业经验,
+                SUM((CAST(sixNum AS UNSIGNED) &amp; 8) > 0) AS 相关能力,
+                SUM((CAST(sixNum AS UNSIGNED) &amp; 4) > 0) AS 相关知识,
+                SUM((CAST(sixNum AS UNSIGNED) &amp; 2) > 0) AS 工具使用,
+                SUM((CAST(sixNum AS UNSIGNED) &amp; 1) > 0) AS 其他,
+            </if>
+            <if test="fiveNum==0">
+                SUM((CAST(fiveNum AS UNSIGNED) &amp; 16) > 0) AS 需求获取,
+                SUM((CAST(fiveNum AS UNSIGNED) &amp; 8) > 0) AS 需求分析,
+                SUM((CAST(fiveNum AS UNSIGNED) &amp; 4) > 0) AS 需求规范,
+                SUM((CAST(fiveNum AS UNSIGNED) &amp; 2) > 0) AS 需求验证,
+                SUM((CAST(fiveNum AS UNSIGNED) &amp; 1) > 0) AS 需求管理,
+            </if>
+            COUNT(*) as result
+        FROM tagged_information
+        <where>
+            <if test="qualification > 0">
+                AND qualification = #{qualification}
+            </if>
+            <if test="salary > 0">
+                AND salary = #{salary}
+            </if>
+            <if test="location > 0">
+                AND location = #{location}
+            </if>
+            <if test="businessNature > 0">
+                AND business_nature = #{businessNature}
+            </if>
+            <if test="workExperience > 0">
+                AND work_experience = #{workExperience}
+            </if>
+            <if test="field > 0">
+                AND field = #{field}
+            </if>
+        </where>
+        <if test="qualification == 0">
+            GROUP BY qualification
+            ORDER BY qualification
+        </if>
+        <if test="salary == 0">
+            GROUP BY salary
+            ORDER BY salary
+        </if>
+        <if test="location == 0">
+            GROUP BY location
+            ORDER BY location
+        </if>
+        <if test="workExperience == 0">
+            GROUP BY work_experience
+            ORDER BY worK_experience
+        </if>
+        <if test="businessNature == 0">
+            GROUP BY business_nature
+            ORDER BY business_nature
+        </if>
+        <if test="field ==0">
+            GROUP BY field
+            ORDER BY field
+        </if>
+    </select>
+    <select id="getAverageResult" resultType="java.util.Map">
+        SELECT
+        <if test="qualification == 0">
+            qualification as x,
+        </if>
+        <if test="salary == 0">
+            salary as x,
+        </if>
+        <if test="location == 0">
+            location as x,
+        </if>
+        <if test="workExperience == 0">
+            work_experience as x,
+        </if>
+        <if test="businessNature == 0">
+            business_nature as x,
+        </if>
+        <if test="field == 0 ">
+            field as x,
+        </if>
+        <if test="sixNum ==0">
+            SUM((CAST(sixNum AS UNSIGNED) &amp; 32) > 0) AS x,
+            SUM((CAST(sixNum AS UNSIGNED) &amp; 16) > 0) AS 2a,
+            SUM((CAST(sixNum AS UNSIGNED) &amp; 8) > 0) AS 3a,
+            SUM((CAST(sixNum AS UNSIGNED) &amp; 4) > 0) AS 4a,
+            SUM((CAST(sixNum AS UNSIGNED) &amp; 2) > 0) AS 5a,
+            SUM((CAST(sixNum AS UNSIGNED) &amp; 1) > 0) AS 6a,
+        </if>
+        <if test="fiveNum==0">
+            SUM((CAST(fiveNum AS UNSIGNED) &amp; 16) > 0) AS x,
+            SUM((CAST(fiveNum AS UNSIGNED) &amp; 8) > 0) AS 2a,
+            SUM((CAST(fiveNum AS UNSIGNED) &amp; 4) > 0) AS 3a,
+            SUM((CAST(fiveNum AS UNSIGNED) &amp; 2) > 0) AS 4a,
+            SUM((CAST(fiveNum AS UNSIGNED) &amp; 1) > 0) AS 5a,
+        </if>
+        AVG(actual_salary) as result
+        FROM tagged_information
+        <where>
+            <if test="qualification > 0">
+                AND qualification = #{qualification}
+            </if>
+            <if test="salary > 0">
+                AND salary = #{salary}
+            </if>
+            <if test="location > 0">
+                AND location = #{location}
+            </if>
+            <if test="businessNature > 0">
+                AND business_nature = #{businessNature}
+            </if>
+            <if test="workExperience > 0">
+                AND work_experience = #{workExperience}
+            </if>
+            <if test="field > 0">
+                AND field = #{field}
+            </if>
+        </where>
+        <if test="qualification == 0">
+            GROUP BY qualification
+            ORDER BY qualification
+        </if>
+        <if test="salary == 0">
+            GROUP BY salary
+            ORDER BY salary
+        </if>
+        <if test="location == 0">
+            GROUP BY location
+            ORDER BY location
+        </if>
+        <if test="workExperience == 0">
+            GROUP BY work_experience
+            ORDER BY worK_experience
+        </if>
+        <if test="businessNature == 0">
+            GROUP BY business_nature
+            ORDER BY business_nature
+        </if>
+        <if test="field ==0">
+            GROUP BY field
+            ORDER BY field
+        </if>
+
+    </select>
+</mapper>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="org.paddleproject.paddle.mapper.TaggedLaborMapper">
+
+    <!-- 获取能力要求数据（skill_labor表） -->
+    <select id="getSkillLaborData" resultType="java.util.Map">
+        SELECT 
+            tag as name,
+            COUNT(*) as value
+        FROM skill_labor
+        GROUP BY tag
+        ORDER BY value DESC
+    </select>
+
+    <!-- 获取职责要求数据（divide_labor表） -->
+    <select id="getDivideLaborData" resultType="java.util.Map">
+        SELECT 
+            tag as name,
+            COUNT(*) as value
+        FROM divide_labor
+        GROUP BY tag
+        ORDER BY value DESC
+    </select>
+
+</mapper> 

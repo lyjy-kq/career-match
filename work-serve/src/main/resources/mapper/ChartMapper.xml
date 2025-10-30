@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="org.paddleproject.paddle.mapper.ChartMapper">
+
+    <insert id="insertChart" parameterType="org.paddleproject.paddle.entity.Charts">
+    </insert>
+    <insert id="insertCharts" parameterType="java.util.List">
+        <foreach collection="charts" item="chart" separator=",">
+            (#{chart.chartName}, #{chart.classification}, #{chart.data}, #{chart.addition})
+        </foreach>
+    </insert>
+    <update id="updateChart" parameterType="org.paddleproject.paddle.entity.Charts">
+        UPDATE charts
+        SET data = #{data},
+            addition = #{addition}
+        WHERE chart_name = #{chartName} AND classification =#{classification}
+    </update>
+    <update id="updateCharts" parameterType="java.util.List">
+        UPDATE charts
+        SET
+            data = #{data},
+            addition = #{addition}
+        <foreach collection="charts" item="chart" separator=",">
+            WHERE   chart_name = #{chart.chartName} AND classification =#{chart.classification}
+        </foreach>
+    </update>
+    <select id="getChart" resultType="org.paddleproject.paddle.entity.Charts">
+        SELECT *
+        FROM charts
+        WHERE chart_name = #{chartName}
+    </select>
+    <select id="getCharts" resultType="org.paddleproject.paddle.entity.Charts">
+        SELECT *
+        FROM charts
+        WHERE chart_name = #{chartName}
+    </select>
+    <select id="getClassifiedChart" resultType="org.paddleproject.paddle.entity.Charts">
+        SELECT *
+        FROM charts
+        WHERE chart_name = #{chartName} and classification = #{classification}
+    </select>
+    <select id="getByProvince" resultType="org.paddleproject.paddle.entity.Charts">
+        SELECT *
+        FROM charts
+        WHERE chart_name = '地区分布及对应薪资分布' and classification = #{name}
+    </select>
+
+    <select id="getSalaryByEducation" resultType="java.util.Map">
+        SELECT
+            degree,
+            AVG(leastSalary) as avg_least_salary,
+            AVG(highestSalary) as avg_highest_salary
+        FROM
+            job_full_infomation
+        WHERE
+            degree IS NOT NULL AND degree != '' AND degree != '学历不限'
+        GROUP BY
+            degree
+        ORDER BY
+            CASE degree
+                WHEN '初中及以下' THEN 1
+                WHEN '中专/中技' THEN 2
+                WHEN '高中' THEN 3
+                WHEN '大专' THEN 4
+                WHEN '本科' THEN 5
+                WHEN '硕士' THEN 6
+                WHEN '博士' THEN 7
+                ELSE 8
+            END;
+    </select>
+
+    <select id="getSalaryByExperience" resultType="java.util.Map">
+        SELECT
+            experience,
+            AVG(leastSalary) as avg_least_salary,
+            AVG(highestSalary) as avg_highest_salary
+        FROM
+            job_full_infomation
+        WHERE
+            experience IS NOT NULL
+        GROUP BY
+            experience
+        ORDER BY
+            experience ASC;
+    </select>
+</mapper>

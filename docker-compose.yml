@@ -1,0 +1,139 @@
+version: '3.8'
+
+services:
+  # MySQL数据库服务
+  mysql:
+    image: mysql:8.0
+    container_name: whu-career-match-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-career}
+      MYSQL_USER: ${MYSQL_USER:-career}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-career123}
+      TZ: Asia/Shanghai
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./mysql-init/career1.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      - app-network
+    command: |
+      --character-set-server=utf8mb4 
+      --collation-server=utf8mb4_unicode_ci
+      --default-authentication-plugin=mysql_native_password
+      --max_connections=500
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p$$MYSQL_ROOT_PASSWORD"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+
+  # 后端服务（含LaTeX环境）
+  backend:
+    image: eclipse-temurin:17-jre-jammy
+    container_name: whu-career-match-backend
+    depends_on:
+      mysql:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/${MYSQL_DATABASE:-career}?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+      - SPRING_DATASOURCE_USERNAME=${MYSQL_USER:-career}
+      - SPRING_DATASOURCE_PASSWORD=${MYSQL_PASSWORD:-career123}
+      - JAVA_OPTS=-Xmx1g -Xms512m -XX:+UseG1GC -XX:MaxGCPauseMillis=200
+      - TZ=Asia/Shanghai
+      - SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE:-prod}
+    volumes:
+      - ./work-serve/target/*.jar:/app/app.jar:ro
+      - latex-temp:/app/temp
+      - backend-logs:/app/logs
+    working_dir: /app
+    command: |
+      sh -c '
+        apt-get update && apt-get install -y --no-install-recommends \
+          texlive-latex-recommended texlive-fonts-recommended texlive-latex-extra texlive-lang-chinese \
+          ghostscript fonts-noto-cjk curl && \
+        rm -rf /var/lib/apt/lists/* && \
+        java $$JAVA_OPTS -jar /app/app.jar
+      '
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health", "||", "exit", "1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    restart: unless-stopped
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # 前端服务
+  frontend:
+    image: nginx:alpine
+    container_name: whu-career-match-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      backend:
+        condition: service_started
+    environment:
+      - TZ=Asia/Shanghai
+    volumes:
+      - ./work-web/dist:/usr/share/nginx/html:ro
+    command: |
+      sh -c '
+        rm -f /etc/nginx/conf.d/default.conf && \
+        echo "server {
+            listen 80;
+            server_name _;
+            location / {
+                root /usr/share/nginx/html;
+                try_files \$$uri \$$uri/ /index.html;
+            }
+            location /api/ {
+                proxy_pass http://backend:8080/;
+                proxy_set_header Host \$$host;
+                proxy_set_header X-Real-IP \$$remote_addr;
+                proxy_set_header X-Forwarded-For \$$proxy_add_x_forwarded_for;
+                proxy_set_header X-Forwarded-Proto \$$scheme;
+            }
+        }" > /etc/nginx/conf.d/default.conf && \
+        nginx -g "daemon off;"
+      '
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:80", "||", "exit", "1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  mysql-data:
+    driver: local
+  latex-temp:
+    driver: local
+  backend-logs:
+    driver: local
+
+networks:
+  app-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.0.0/16 

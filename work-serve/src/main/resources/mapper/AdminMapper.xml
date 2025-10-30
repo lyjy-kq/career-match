@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.paddleproject.paddle.mapper.AdminMapper">
+
+    <!-- 管理员登录验证 -->
+    <select id="login" resultType="org.paddleproject.paddle.entity.Admin">
+        SELECT adminId, username, password, realName, email, phone, avatar, role, status, 
+               createTime, updateTime, lastLoginTime
+        FROM admin 
+        WHERE username = #{username} AND password = #{password}
+    </select>
+
+    <!-- 根据用户名查找管理员 -->
+    <select id="findByUsername" resultType="org.paddleproject.paddle.entity.Admin">
+        SELECT adminId, username, password, realName, email, phone, avatar, role, status, 
+               createTime, updateTime, lastLoginTime
+        FROM admin 
+        WHERE username = #{username}
+    </select>
+
+    <!-- 根据ID查找管理员 -->
+    <select id="findById" resultType="org.paddleproject.paddle.entity.Admin">
+        SELECT adminId, username, password, realName, email, phone, avatar, role, status, 
+               createTime, updateTime, lastLoginTime
+        FROM admin 
+        WHERE adminId = #{adminId}
+    </select>
+
+    <!-- 创建管理员账号 -->
+    <insert id="createAdmin" parameterType="org.paddleproject.paddle.entity.Admin" useGeneratedKeys="true" keyProperty="adminId">
+        INSERT INTO admin (username, password, realName, email, phone, avatar, role, status, createTime, updateTime)
+        VALUES (#{username}, #{password}, #{realName}, #{email}, #{phone}, #{avatar}, #{role}, 1, NOW(), NOW())
+    </insert>
+
+    <!-- 更新管理员信息 -->
+    <update id="updateAdmin" parameterType="org.paddleproject.paddle.entity.Admin">
+        UPDATE admin 
+        SET realName = #{realName}, email = #{email}, phone = #{phone}, updateTime = NOW()
+        WHERE adminId = #{adminId}
+    </update>
+
+    <!-- 更新管理员头像 -->
+    <update id="updateAvatar">
+        UPDATE admin 
+        SET avatar = #{avatar}, updateTime = NOW()
+        WHERE adminId = #{adminId}
+    </update>
+
+    <!-- 更新管理员密码 -->
+    <update id="updatePassword">
+        UPDATE admin 
+        SET password = #{newPassword}, updateTime = NOW()
+        WHERE adminId = #{adminId}
+    </update>
+
+    <!-- 更新最后登录时间 -->
+    <update id="updateLastLoginTime">
+        UPDATE admin 
+        SET lastLoginTime = NOW()
+        WHERE adminId = #{adminId}
+    </update>
+
+    <!-- 删除管理员 -->
+    <delete id="deleteAdmin">
+        DELETE FROM admin WHERE adminId = #{adminId}
+    </delete>
+
+    <!-- 获取所有管理员列表 -->
+    <select id="getAllAdmins" resultType="org.paddleproject.paddle.entity.Admin">
+        SELECT adminId, username, realName, email, phone, avatar, role, status, 
+               createTime, updateTime, lastLoginTime
+        FROM admin 
+        ORDER BY createTime DESC
+    </select>
+
+    <!-- 获取所有用户列表 -->
+    <select id="getAllUsers" resultType="org.paddleproject.paddle.entity.User">
+        SELECT userId, username, accountName, email, phone, status, createTime, updateTime
+        FROM user 
+        ORDER BY createTime DESC
+    </select>
+
+    <!-- 根据条件查询用户 -->
+    <select id="getUsersByCondition" resultType="org.paddleproject.paddle.entity.User">
+        SELECT userId, username, accountName, email, phone, status, createTime, updateTime
+        FROM user 
+        <where>
+            <if test="username != null and username != ''">
+                AND username LIKE CONCAT('%', #{username}, '%')
+            </if>
+            <if test="email != null and email != ''">
+                AND email LIKE CONCAT('%', #{email}, '%')
+            </if>
+            <if test="status != null">
+                AND status = #{status}
+            </if>
+        </where>
+        ORDER BY createTime DESC
+    </select>
+
+    <!-- 更新用户状态 -->
+    <update id="updateUserStatus">
+        UPDATE user 
+        SET status = #{status}, updateTime = NOW()
+        WHERE userId = #{userId}
+    </update>
+
+    <!-- 删除用户 -->
+    <delete id="deleteUser">
+        DELETE FROM user WHERE userId = #{userId}
+    </delete>
+
+    <!-- 根据用户名查找用户 -->
+    <select id="findUserByUsername" resultType="org.paddleproject.paddle.entity.User">
+        SELECT userId, username, password, accountName, email, phone, avatar, status, createTime, updateTime
+        FROM user 
+        WHERE username = #{username}
+    </select>
+
+    <!-- 创建用户 -->
+    <insert id="createUser" parameterType="org.paddleproject.paddle.entity.User" useGeneratedKeys="true" keyProperty="userId">
+        INSERT INTO user (username, password, accountName, email, phone, avatar, status, createTime, updateTime)
+        VALUES (#{username}, #{password}, #{accountName}, #{email}, #{phone}, #{avatar}, #{status}, NOW(), NOW())
+    </insert>
+
+    <!-- 更新用户信息 -->
+    <update id="updateUser" parameterType="org.paddleproject.paddle.entity.User">
+        UPDATE user 
+        SET username = #{username}, accountName = #{accountName}, email = #{email}, 
+            phone = #{phone}, avatar = #{avatar}, status = #{status}, updateTime = NOW()
+        WHERE userId = #{userId}
+    </update>
+
+    <!-- 获取总用户数 -->
+    <select id="getTotalUsers" resultType="int">
+        SELECT COUNT(*) FROM user WHERE status = 1
+    </select>
+
+    <!-- 获取总职位数 -->
+    <select id="getTotalJobs" resultType="int">
+        SELECT COUNT(*) FROM job_full_infomation
+    </select>
+
+    <!-- 获取今日登录数 -->
+    <select id="getTodayLogins" resultType="int">
+        SELECT COUNT(*) FROM user 
+        WHERE DATE(updateTime) = CURDATE()
+    </select>
+
+
+    <!-- 获取指定表的行数 -->
+    <select id="getTableCount" resultType="int">
+        SELECT COUNT(*) FROM ${tableName}
+    </select>
+
+
+    <!-- 职位分页 -->
+    <select id="getJobsPage" resultType="org.paddleproject.paddle.entity.JobFullInformation">
+        SELECT id, address, job, company, position, degree, experience, skill, leastSalary, highestSalary FROM job_full_infomation
+        LIMIT #{offset}, #{pageSize}
+    </select>
+    <select id="getJobsCount" resultType="int">
+        SELECT COUNT(*) FROM job_full_infomation
+    </select>
+    <insert id="insertJob" parameterType="org.paddleproject.paddle.entity.JobFullInformation">
+        INSERT INTO job_full_infomation (address, job, company, position, degree, experience, skill, leastSalary, highestSalary)
+        VALUES (#{address}, #{job}, #{company}, #{position}, #{degree}, #{experience}, #{skill}, #{leastSalary}, #{highestSalary})
+    </insert>
+    <update id="updateJob" parameterType="org.paddleproject.paddle.entity.JobFullInformation">
+        UPDATE job_full_infomation
+        SET address=#{address}, job=#{job}, company=#{company}, position=#{position}, degree=#{degree}, experience=#{experience}, skill=#{skill}, leastSalary=#{leastSalary}, highestSalary=#{highestSalary}
+        WHERE id=#{id}
+    </update>
+    <delete id="deleteJob">
+        DELETE FROM job_full_infomation WHERE id=#{id}
+    </delete>
+    <select id="getJobById" resultType="org.paddleproject.paddle.entity.JobFullInformation">
+        SELECT id, address, job, company, position, degree, experience, skill, leastSalary, highestSalary FROM job_full_infomation WHERE id=#{id}
+    </select>
+
+    <!-- 职位条件查询 -->
+    <select id="searchJobs" resultType="org.paddleproject.paddle.entity.JobFullInformation">
+        SELECT id, address, job, company, position, degree, experience, skill, leastSalary, highestSalary
+        FROM job_full_infomation
+        <where>
+            <if test="company != null and company != ''">
+                AND company LIKE CONCAT('%', #{company}, '%')
+            </if>
+            <if test="position != null and position != ''">
+                AND position LIKE CONCAT('%', #{position}, '%')
+            </if>
+            <if test="skill != null and skill != ''">
+                AND skill LIKE CONCAT('%', #{skill}, '%')
+            </if>
+        </where>
+        LIMIT #{offset}, #{pageSize}
+    </select>
+    <select id="searchJobsCount" resultType="int">
+        SELECT COUNT(*) FROM job_full_infomation
+        <where>
+            <if test="company != null and company != ''">
+                AND company LIKE CONCAT('%', #{company}, '%')
+            </if>
+            <if test="position != null and position != ''">
+                AND position LIKE CONCAT('%', #{position}, '%')
+            </if>
+            <if test="skill != null and skill != ''">
+                AND skill LIKE CONCAT('%', #{skill}, '%')
+            </if>
+        </where>
+    </select>
+
+    <select id="getJobAllCount" resultType="int">
+        SELECT COUNT(*) FROM job_full_infomation
+    </select>
+
+</mapper> 

@@ -1,0 +1,193 @@
+# ==================== 操作系统相关 ====================
+# Windows
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.lnk
+*.stackdump
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Linux
+*~
+.directory
+
+
+# ==================== IDE 和编辑器 ====================
+# IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+.idea_modules/
+
+# VS Code
+.vscode/
+*.code-workspace
+
+# Eclipse
+.metadata
+.classpath
+.project
+.settings/
+bin/
+tmp/
+
+# NetBeans
+nbproject/
+nbbuild/
+dist/
+nbdist/
+
+
+# ==================== Java/Maven ====================
+# Maven
+work-serve/target/
+work-serve/.mvn/wrapper/maven-wrapper.jar
+work-serve/pom.xml.tag
+work-serve/pom.xml.releaseBackup
+work-serve/pom.xml.versionsBackup
+work-serve/pom.xml.next
+work-serve/release.properties
+
+# 编译文件
+*.class
+*.jar
+*.war
+*.ear
+
+# 日志文件
+*.log
+work-serve/logs/
+work-serve/*.log
+
+
+# ==================== Node.js/前端 ====================
+# 依赖目录
+node_modules/
+work-web/node_modules/
+test-js/node_modules/
+.pnp/
+.pnp.js
+
+# 构建输出
+work-web/dist/
+work-web/dist-ssr/
+work-web/build/
+
+# 缓存和临时文件
+.npm
+.eslintcache
+.stylelintcache
+*.tsbuildinfo
+
+# 包管理器锁文件（可选，取决于团队策略）
+# package-lock.json
+# pnpm-lock.yaml
+# yarn.lock
+
+# 测试覆盖率
+coverage/
+.nyc_output/
+work-web/coverage/
+
+
+# ==================== Docker ====================
+# Docker 卷数据（不提交本地数据）
+docker-data/
+*.dockerignore
+
+# Docker Compose override 文件
+docker-compose.override.yml
+
+
+# ==================== 数据库 ====================
+# 数据库文件
+*.db
+*.sqlite
+*.sqlite3
+
+
+# ==================== 环境变量和配置 ====================
+# 环境变量文件（包含敏感信息）
+.env
+.env.local
+.env.*.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# 应用配置（如果包含敏感信息）
+# work-serve/src/main/resources/application-dev.properties
+# work-serve/src/main/resources/application-prod.properties
+
+
+# ==================== LaTeX ====================
+# LaTeX 临时文件
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+*.fdb_latexmk
+*.fls
+*.xdv
+resume_model/*.pdf
+
+
+# ==================== 临时文件和缓存 ====================
+# 通用临时文件
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+.cache/
+
+# 备份文件
+*.bak
+*.backup
+*.old
+
+
+# ==================== 测试 ====================
+# 测试结果
+test-results/
+playwright-report/
+work-web/test-results/
+work-web/playwright-report/
+
+
+# ==================== 其他 ====================
+# Python（如果有）
+__pycache__/
+*.py[cod]
+*.so
+*.egg
+*.egg-info/
+.Python
+venv/
+ENV/
+build_feature_store/__pycache__/
+
+# 上传文件（根据实际情况）
+uploads/
+temp/
+
+# 证书和密钥
+*.pem
+*.key
+*.crt
+*.p12
+*.jks
+
+# 压缩文件（通常不应提交）
+*.zip
+*.tar.gz
+*.rar
+*.7z

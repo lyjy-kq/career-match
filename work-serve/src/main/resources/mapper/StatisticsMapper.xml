@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.paddleproject.paddle.mapper.StatisticsMapper">
+
+    <resultMap id="StatisticsResultMap" type="org.paddleproject.paddle.entity.Statistics">
+        <id column="id" property="id" jdbcType="INTEGER"/>
+        <result column="stat_type" property="statType" jdbcType="VARCHAR"/>
+        <result column="stat_value" property="statValue" jdbcType="BIGINT"/>
+        <result column="create_time" property="createTime" jdbcType="TIMESTAMP"/>
+        <result column="update_time" property="updateTime" jdbcType="TIMESTAMP"/>
+        <result column="description" property="description" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <select id="getStatisticsByType" resultMap="StatisticsResultMap">
+        SELECT id, stat_type, stat_value, create_time, update_time, description
+        FROM statistics
+        WHERE stat_type = #{statType}
+    </select>
+
+    <select id="getAllStatistics" resultMap="StatisticsResultMap">
+        SELECT id, stat_type, stat_value, create_time, update_time, description
+        FROM statistics
+        ORDER BY stat_type
+    </select>
+
+    <insert id="insertStatistics" parameterType="org.paddleproject.paddle.entity.Statistics" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO statistics (stat_type, stat_value, create_time, update_time, description)
+        VALUES (#{statType}, #{statValue}, #{createTime}, #{updateTime}, #{description})
+    </insert>
+
+    <update id="updateStatistics" parameterType="org.paddleproject.paddle.entity.Statistics">
+        UPDATE statistics
+        SET stat_value = #{statValue},
+            update_time = #{updateTime},
+            description = #{description}
+        WHERE stat_type = #{statType}
+    </update>
+
+    <update id="incrementStatValue">
+        UPDATE statistics
+        SET stat_value = stat_value + #{increment},
+            update_time = NOW()
+        WHERE stat_type = #{statType}
+    </update>
+
+    <delete id="deleteStatisticsByType">
+        DELETE FROM statistics
+        WHERE stat_type = #{statType}
+    </delete>
+
+    <!-- 获取训练数据数量：职位数据 + 技能数据 -->
+    <select id="getTrainingDataCount" resultType="java.lang.Long">
+        SELECT 
+            (SELECT COUNT(*) FROM job_full_infomation) +
+            (SELECT COUNT(*) FROM company_alibaba)+
+            (SELECT COUNT(*) FROM company_huawei)+
+            (SELECT COUNT(*) FROM company_tencent)
+                as total_count
+    </select>
+
+</mapper> 
